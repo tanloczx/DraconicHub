@@ -154,16 +154,14 @@ Tabs = {
     Music = Window:AddTab({ Title = "Music 🎵", Icon = "music" }),
     Ul = Window:AddTab({ Title = "✓Menu🌠", Icon = "layout-grid" }),
     Misc = Window:AddTab({ Title = "!'Misc🌝", Icon = "sparkles" }),
-    Divider = Window:AddDividerTabs(),
+    Divider2 = Window:AddDividerTabs(),
     Info = Window:AddTabsInHeader({ Title = " Info", Icon = "rbxassetid://10723415903" }),
     Settings = Window:AddTabsInHeader({ Title = " Configuration", Icon = "rbxassetid://10734950309" }),
     Setting = Window:AddTab({ Title = "Setting" }),
 }
 
 Fluent.NotifyInsideWindow = true
-
-    local Window = OrionLib:MakeWindow({Name = "Shadow Hub V2", HidePremium = false, SaveConfig = true, ConfigFolder = "ShadowV23"})
-Tabs.Tabs.Main:AddSection("Bật Tự Động Sử Dụng Giáp")
+Tabs.Main:AddSection("Bật Tự Động Sử Dụng Giáp")
 getgenv().AutoArmor = false
 do
     local _k = "Toggle__Auto_Armor____"
@@ -193,7 +191,7 @@ task.spawn(function()
         task.wait(0.1)
     end
 end)
-Tabs.Tabs.Main:AddSection("Bấm Vào Để Anti Afk")
+Tabs.Main:AddSection("Bấm Vào Để Anti Afk")
 do
     local _k = "Toggle__Anti_AFK_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -209,7 +207,7 @@ game:GetService("Players").LocalPlayer.Idled:Connect(function()
         game:GetService("VirtualUser"):ClickButton2(Vector2.new())
     end
 end)
-Tabs.Tabs.Main:AddSection("Bật Lên Để Auto Equip")
+Tabs.Main:AddSection("Bật Lên Để Auto Equip")
 getgenv().AutoRotateSlot = false
 do
     local _k = "Toggle__Auto_Equip_"
@@ -238,7 +236,7 @@ do
     Tabs.Main:AddToggle({ Title = "Auto Equip", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Esp:AddSection("Xem Player Ở Đâu")
+Tabs.Esp:AddSection("Xem Player Ở Đâu")
 do
     local _k = "Toggle_____Esp_Player_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -320,8 +318,10 @@ do
                 end
             end
         end
-    end,
-})
+    end
+    Tabs.Esp:AddToggle({ Title = "👁️ Esp Player", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
+    if _def == true then task.defer(function() _cb(true) end) end
+end
 local ESPFolder = workspace:FindFirstChild("LocAzaria_ESP") or Instance.new("Folder", workspace)
 ESPFolder.Name = "LocAzaria_ESP"
 local ESPSize = 14
@@ -362,9 +362,8 @@ local function CreateBackpackESP(Player)
 		Billboard:Destroy()
 	end)
 end
-Tabs.Tabs.Esp:AddSection("Xem Packback Người Chơi")
-Tabs.Esp:AddToggle({
-	Name = "🎒ESP Backpack",
+Tabs.Esp:AddSection("Xem Packback Người Chơi")
+Tabs.Esp:AddToggle({ Title =  "🎒ESP Backpack",
 	Default = false,
 	Callback = function(v)
 		BackpackESPEnabled = v
@@ -383,8 +382,8 @@ for _, v in pairs(game.Players:GetPlayers()) do
     table.insert(PlayerList, v.Name)
 end
 local InfoBox = Tabs.Check:AddParagraph({ Title = "Thông tin người chơi", Content = "Vui lòng chọn người chơi và bấm nút Check" })
-Tabs.Tabs.Check:AddSection("Chọn Player Cần Xem")
-local PlayerDropdown = local _dd__Ch_n_ng__i_ch_i_
+Tabs.Check:AddSection("Chọn Player Cần Xem")
+local PlayerDropdown = _dd__Ch_n_ng__i_ch_i_
 do
     local _k = "Dropdown__Ch_n_ng__i_ch_i_"
     local _opts = PlayerList
@@ -395,7 +394,7 @@ do
     _dd__Ch_n_ng__i_ch_i_ = Tabs.Check:AddDropdown({ Title = "Chọn người chơi", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
-Tabs.Tabs.Check:AddSection("Làm Mới Danh Sách Player")
+Tabs.Check:AddSection("Làm Mới Danh Sách Player")
 Tabs.Check:AddButton({ Title = "Làm mới danh sách", Callback = function()
         local NewList = {}
         for _, v in pairs(game.Players:GetPlayers()) do
@@ -405,7 +404,7 @@ Tabs.Check:AddButton({ Title = "Làm mới danh sách", Callback = function()
         Notify("Hệ thống", "Đã cập nhật danh sách người chơi mới!", "Info", nil, 3
         )
     end })
-Tabs.Tabs.Check:AddSection("Check Level Người Khác")
+Tabs.Check:AddSection("Check Level Người Khác")
 Tabs.Check:AddButton({ Title = "Check Level", Callback = function()
         if SelectedPlayer then
             local Level = "Không xác định"
@@ -413,14 +412,14 @@ Tabs.Check:AddButton({ Title = "Check Level", Callback = function()
                 Level = SelectedPlayer.Data.Levels.Value
             end
             local resultText = "⭐ Level hiện tại: " .. tostring(Level)
-            InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText)
+            pcall(function() if InfoBox and InfoBox.SetDesc then InfoBox:SetDesc(resultText) elseif InfoBox and InfoBox.Set then InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText) end end)
             Notify("Thông tin Level", SelectedPlayer.Name .. " đang ở Level: " .. tostring(Level), "Info", nil, 5
             )
         else
             Notify("Lỗi", "Vui lòng chọn người chơi!", "Info", nil, 3)
         end
     end })
-Tabs.Tabs.Check:AddSection("Check Beli Người Khác")
+Tabs.Check:AddSection("Check Beli Người Khác")
 Tabs.Check:AddButton({ Title = "Check Beli", Callback = function()
         if SelectedPlayer then
             local Beli = "Không xác định"
@@ -428,14 +427,14 @@ Tabs.Check:AddButton({ Title = "Check Beli", Callback = function()
                 Beli = SelectedPlayer.Data.Belis.Value
             end
             local resultText = "💰 Số tiền hiện có: " .. tostring(Beli)
-            InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText)
+            pcall(function() if InfoBox and InfoBox.SetDesc then InfoBox:SetDesc(resultText) elseif InfoBox and InfoBox.Set then InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText) end end)
             Notify("Thông tin Beli", SelectedPlayer.Name .. " hiện có: " .. tostring(Beli) .. " Beli", "Info", nil, 5
             )
         else
             Notify("Lỗi", "Vui lòng chọn người chơi!", "Info", nil, 3)
         end
     end })
-Tabs.Tabs.Check:AddSection("Xem Người Khác Đang Cầm Gì")
+Tabs.Check:AddSection("Xem Người Khác Đang Cầm Gì")
 Tabs.Check:AddButton({ Title = "Check Item đang cầm", Callback = function()
         if SelectedPlayer then
             local ToolName = "Không cầm gì"
@@ -444,7 +443,7 @@ Tabs.Check:AddButton({ Title = "Check Item đang cầm", Callback = function()
                 ToolName = Tool.Name
             end
             local resultText = "⚔️ Vật phẩm đang cầm: " .. ToolName
-            InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText)
+            pcall(function() if InfoBox and InfoBox.SetDesc then InfoBox:SetDesc(resultText) elseif InfoBox and InfoBox.Set then InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText) end end)
             Notify("Thông tin Item", SelectedPlayer.Name .. " đang cầm: " .. ToolName, "Info", nil, 5
             )
         else
@@ -466,7 +465,7 @@ getgenv().RainbowRange = false
 getgenv().RangeColor = Color3.fromRGB(0, 255, 100)
 getgenv().VisualTransparency = 0.5
 getgenv().PulseEffect = false
-Tabs.Tabs.Aura:AddSection("Điều Chỉnh Phạm Vi Kill Aura")
+Tabs.Aura:AddSection("Điều Chỉnh Phạm Vi Kill Aura")
 do
     local _k = "Slider__Ph_m_vi_Kill_Aura_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 50
@@ -476,7 +475,7 @@ do
     Tabs.Aura:AddSlider({ Title = "Phạm vi Kill Aura", Min = 0, Max = 500, Default = _def, Rounding = 1, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
-Tabs.Tabs.Aura:AddSection("Điều Chỉnh Độ Rõ Màu Của Vòng Kill Aura")
+Tabs.Aura:AddSection("Điều Chỉnh Độ Rõ Màu Của Vòng Kill Aura")
 do
     local _k = "Slider_____R__KillAurra_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 50
@@ -486,7 +485,7 @@ do
     Tabs.Aura:AddSlider({ Title = "Độ Rõ KillAurra", Min = 0, Max = 100, Default = _def, Rounding = 1, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
-Tabs.Tabs.Aura:AddSection("Bấm Vào Để Hiển Thị Phạm Vi Kill Aura")
+Tabs.Aura:AddSection("Bấm Vào Để Hiển Thị Phạm Vi Kill Aura")
 do
     local _k = "Toggle_____Hi_n_th__Kill_Aura_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -496,15 +495,14 @@ do
     Tabs.Aura:AddToggle({ Title = "👁️ Hiển thị Kill Aura", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Aura:AddSection("Điều Chỉnh Màu")
-Tabs.Aura:AddColorpicker({
-	Name = "Màu Phạm Vi",
+Tabs.Aura:AddSection("Điều Chỉnh Màu")
+Tabs.Aura:AddColorpicker({ Title =  "Màu Phạm Vi",
 	Default = Color3.fromRGB(0, 255, 100),
 	Callback = function(Value)
 		getgenv().RangeColor = Value
 	end
 })
-Tabs.Tabs.Aura:AddSection("Thích Thì Bật")
+Tabs.Aura:AddSection("Thích Thì Bật")
 do
     local _k = "Toggle____Ch_____C_u_v_ng_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -514,7 +512,7 @@ do
     Tabs.Aura:AddToggle({ Title = "🌈 Chế độ Cầu vồng", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Aura:AddSection("Để Làm Cảnh")
+Tabs.Aura:AddSection("Để Làm Cảnh")
 do
     local _k = "Toggle____Hi_u__ng_Skibidi_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -547,7 +545,7 @@ task.spawn(function()
         end
     end
 end)
-Tabs.Tabs.Aura:AddSection("Bấm Vào Để Kill Aura")
+Tabs.Aura:AddSection("Bấm Vào Để Kill Aura")
 do
     local _k = "Toggle_____Kill_Aura_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -635,7 +633,7 @@ elseif CurrentPlaceId == 7258239416 then
     CurrentQuestTable = Sea2_Quests
     DropdownOptions = Sea2_Order
 end
-Tabs.Tabs.Farm:AddSection("Chọn Boss Cần Auto Quest")
+Tabs.Farm:AddSection("Chọn Boss Cần Auto Quest")
 local _dd___Ch_n_Quest_
 do
     local _k = "Dropdown___Ch_n_Quest_"
@@ -647,7 +645,7 @@ do
     _dd___Ch_n_Quest_ = Tabs.Farm:AddDropdown({ Title = "📜Chọn Quest", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
-Tabs.Tabs.Farm:AddSection("Bật Lên Để Auto Quest")
+Tabs.Farm:AddSection("Bật Lên Để Auto Quest")
 do
     local _k = "Toggle__Auto_Quest_Boss_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -683,7 +681,7 @@ elseif CurrentPlaceId == 7258239416 then
 else
     BossList = {"Không tìm thấy Sea"}
 end
-Tabs.Tabs.Farm:AddSection("Kéo thanh để chỉnh độ cao")
+Tabs.Farm:AddSection("Kéo thanh để chỉnh độ cao")
 do
     local _k = "Slider_____cao_Teleport_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 10
@@ -693,7 +691,7 @@ do
     Tabs.Farm:AddSlider({ Title = "Độ cao Teleport", Min = 0, Max = 100, Default = _def, Rounding = 1, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
-Tabs.Tabs.Farm:AddSection("Chọn boss để tele tới")
+Tabs.Farm:AddSection("Chọn boss để tele tới")
 local _dd__Ch_n_Boss_
 do
     local _k = "Dropdown__Ch_n_Boss_"
@@ -705,7 +703,7 @@ do
     _dd__Ch_n_Boss_ = Tabs.Farm:AddDropdown({ Title = "Chọn Boss", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
-Tabs.Tabs.Farm:AddSection("bật để tele boss")
+Tabs.Farm:AddSection("bật để tele boss")
 do
     local _k = "Toggle__Auto_Teleport_Boss_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -841,16 +839,15 @@ local function SecureMove(targetCF)
         tween:Play()
     end
 end
-Tabs.Tabs.Tele:AddSection("Chọn Kiểu Tele")
-Tabs.Tele:AddDropdown({
-	Name = "Select Move",
+Tabs.Tele:AddSection("Chọn Kiểu Tele")
+Tabs.Tele:AddDropdown({ Title =  "Select Move",
 	Default = "Teleport",
-	Options = {"Teleport", "Tween"},
+	Values =  {"Teleport", "Tween"},
 	Callback = function(Value)
 		TeleMode = Value
 	end
 })
-Tabs.Tabs.Tele:AddSection("Chọn Shop Cần Mua")
+Tabs.Tele:AddSection("Chọn Shop Cần Mua")
 local _dd__Select_Shop_
 do
     local _k = "Dropdown__Select_Shop_"
@@ -862,13 +859,13 @@ do
     _dd__Select_Shop_ = Tabs.Tele:AddDropdown({ Title = "Select Shop", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
-Tabs.Tabs.Tele:AddSection("Tele tới Shop")
+Tabs.Tele:AddSection("Tele tới Shop")
 Tabs.Tele:AddButton({ Title = "Teleport Shop", Callback = function()
 		if SelectedNPC and NPC_Data[SelectedNPC] then
 			SecureMove(NPC_Data[SelectedNPC])
 		end
 	end })
-Tabs.Tabs.Tele:AddSection("Chọn Đảo Cần Tele")
+Tabs.Tele:AddSection("Chọn Đảo Cần Tele")
 local _dd__Select_Island_
 do
     local _k = "Dropdown__Select_Island_"
@@ -876,9 +873,9 @@ do
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or ""
     local _cb = function(Value)
       getgenv().SelectedIsland = Value
-   end,
-})
-Tabs.Tabs.Tele:AddSection("Tele Tới Đảo")
+   end
+    })
+Tabs.Tele:AddSection("Tele Tới Đảo")
 Tabs.Tele:AddButton({ Title = "Teleport Island", Callback = function()
       if getgenv().SelectedIsland then
           local targetCF = nil
@@ -892,11 +889,9 @@ Tabs.Tele:AddButton({ Title = "Teleport Island", Callback = function()
               SecureMove(targetCF)
           end
       end
-   end,
-})
-Tabs.Tabs.Item:AddSection("Auto Nhặt All Item Boss")
-getgenv().AutoBossLoot = false
-Tabs.Tabs.Item:AddSection("Auto Nhặt All Item Boss")
+   end
+    })
+Tabs.Item:AddSection("Auto Nhặt All Item Boss")
 getgenv().AutoBossLoot = false
 do
     local _k = "Toggle__Collection_Item_Boss_"
@@ -928,7 +923,7 @@ task.spawn(function()
 		task.wait(1)
 	end
 end)
-Tabs.Tabs.Item:AddSection("Bật Để Auto Cất Vật Phẩm Vào Store")
+Tabs.Item:AddSection("Bật Để Auto Cất Vật Phẩm Vào Store")
 getgenv().AutoStoreItems = false
 do
     local _k = "Toggle__Auto_Store_"
@@ -974,15 +969,14 @@ local SkillOrder = {"Z", "X", "C", "V", "N"}
 local AutoSkillEnabled = false
 local SmartMode = false
 local SkillDelay = 0.1
-Tabs.Tabs.Skill:AddSection("Chọn Skill Cần Auto")
+Tabs.Skill:AddSection("Chọn Skill Cần Auto")
 for _, key in ipairs(SkillOrder) do
-    Tabs.Skill:AddToggle({
-        Name = "Auto Skill " .. key,
+    Tabs.Skill:AddToggle({ Title =  "Auto Skill " .. key,
         Default = false,
         Callback = function(v) SelectedSkills[key] = v end
     })
 end
-Tabs.Tabs.Skill:AddSection("Chỉnh Tốc Độ Spam")
+Tabs.Skill:AddSection("Chỉnh Tốc Độ Spam")
 do
     local _k = "Slider__Spam_Speed_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 0.1
@@ -992,7 +986,7 @@ do
     Tabs.Skill:AddSlider({ Title = "Spam Speed", Min = 0.05, Max = 1, Default = _def, Rounding = 0.05, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
-Tabs.Tabs.Skill:AddSection("Bật Để Auto Skill")
+Tabs.Skill:AddSection("Bật Để Auto Skill")
 do
     local _k = "Toggle__Activate_Auto_Skill_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1000,7 +994,7 @@ do
     Tabs.Skill:AddToggle({ Title = "Activate Auto Skill", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Skill:AddSection("Chỉ Auto Skill Khi có Player Đứng Gần")
+Tabs.Skill:AddSection("Chỉ Auto Skill Khi có Player Đứng Gần")
 do
     local _k = "Toggle__Smart_Mode_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1008,7 +1002,7 @@ do
     Tabs.Skill:AddToggle({ Title = "Smart Mode", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Skill:AddSection("Cách Sử Dụng No CD Trong Store Ở Slot 1 Phải để Trống Ô 1 và mua 1 Box Hoặc 1 Book hoặc 1 Fruit Bất Kì để Sử dụng")
+Tabs.Skill:AddSection("Cách Sử Dụng No CD Trong Store Ở Slot 1 Phải để Trống Ô 1 và mua 1 Box Hoặc 1 Book hoặc 1 Fruit Bất Kì để Sử dụng")
 Tabs.Skill:AddButton({ Title = "No CD", Callback = function()
         local lp = game.Players.LocalPlayer
         if lp.PlayerGui:FindFirstChild("ShadowVipGlow") then
@@ -1196,7 +1190,7 @@ local AutoMelee = false
 local AutoHealth = false
 local AutoSword = false
 local AutoFruit = false
-Tabs.Tabs.Skill:AddSection("Auto Nâng Điểm Stat")
+Tabs.Skill:AddSection("Auto Nâng Điểm Stat")
 do
     local _k = "Toggle__Melee_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1266,7 +1260,7 @@ local function GetPlayerNames()
     end
     return playerList
 end
-local PlayerDropdown = local _dd__Ch_n_Ng__i_Ch_i_
+local PlayerDropdown = _dd__Ch_n_Ng__i_Ch_i_
 do
     local _k = "Dropdown__Ch_n_Ng__i_Ch_i_"
     local _opts = GetPlayerNames()
@@ -1277,11 +1271,11 @@ do
     _dd__Ch_n_Ng__i_Ch_i_ = Tabs.Combo:AddDropdown({ Title = "Chọn Người Chơi", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
-Tabs.Tabs.Combo:AddSection("Bấm vào để làm mới danh sách")
+Tabs.Combo:AddSection("Bấm vào để làm mới danh sách")
 Tabs.Combo:AddButton({ Title = "Làm Mới Danh Sách Người Chơi", Callback = function()
         pcall(function() if PlayerDropdown and PlayerDropdown.SetValues then PlayerDropdown:SetValues(GetPlayerNames()) end end)
     end })
-Tabs.Tabs.Combo:AddSection("Bấm Vào để inf Skill")
+Tabs.Combo:AddSection("Bấm Vào để inf Skill")
 do
     local _k = "Toggle__Activate_Ultimate_Ultra_Auto_Skill_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1336,7 +1330,7 @@ local SkillOrder = {"Z", "X", "C", "V", "N"}
 local SwordList = {"None", "Kikoku", "Death Scythe", "Geto", "Zabuza", "Owner-Blade", "Guts", "Escanor", "Shinji", "Rimuru", "MetalBat"}
 local MeleList = {"None", "DoMixi", "God Combat", "GodCombat V2", "Naoja", "DragonCombatV2", "ChidoriV2", "Broly", "Itachi", "Saitama", "Diego", "Vegeta", "Sukuna", "Yuji", "Okarun"}
 local FruitList = {"None", "Evil", "Elemental", "Angel", "Destroy", "Kami"}
-Tabs.Tabs.Combo:AddSection("Bật Để Auto Combo")
+Tabs.Combo:AddSection("Bật Để Auto Combo")
 do
     local _k = "Toggle__Activate_Auto_Skill_Combo_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1346,7 +1340,7 @@ do
     Tabs.Combo:AddToggle({ Title = "Activate Auto Skill Combo", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Combo:AddSection("Cài Đặt Kiếm (Swords)")
+Tabs.Combo:AddSection("Cài Đặt Kiếm (Swords)")
 local _dd__Ch_n_Swords_
 do
     local _k = "Dropdown__Ch_n_Swords_"
@@ -1359,13 +1353,12 @@ do
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 for _, key in ipairs(SkillOrder) do
-    Tabs.Combo:AddToggle({
-        Name = "Swords Skill " .. key,
+    Tabs.Combo:AddToggle({ Title =  "Swords Skill " .. key,
         Default = false,
         Callback = function(v) SelectedSwords[key] = v end
     })
 end
-Tabs.Tabs.Combo:AddSection("Cài Đặt Trái Ác Quỷ (Fruit)")
+Tabs.Combo:AddSection("Cài Đặt Trái Ác Quỷ (Fruit)")
 local _dd__Ch_n_Fruit_
 do
     local _k = "Dropdown__Ch_n_Fruit_"
@@ -1378,13 +1371,12 @@ do
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 for _, key in ipairs(SkillOrder) do
-    Tabs.Combo:AddToggle({
-        Name = "Fruit Skill " .. key,
+    Tabs.Combo:AddToggle({ Title =  "Fruit Skill " .. key,
         Default = false,
         Callback = function(v) SelectedFruits[key] = v end
     })
 end
-Tabs.Tabs.Combo:AddSection("Cài Đặt Cận Chiến (Mele)")
+Tabs.Combo:AddSection("Cài Đặt Cận Chiến (Mele)")
 local _dd__Ch_n_Mele_
 do
     local _k = "Dropdown__Ch_n_Mele_"
@@ -1397,8 +1389,7 @@ do
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 for _, key in ipairs(SkillOrder) do
-    Tabs.Combo:AddToggle({
-        Name = "Mele Skill " .. key,
+    Tabs.Combo:AddToggle({ Title =  "Mele Skill " .. key,
         Default = false,
         Callback = function(v) SelectedMelees[key] = v end
     })
@@ -1481,8 +1472,8 @@ local function GetPlayerList()
     end
     return PlayerList
 end
-Tabs.Tabs.Play:AddSection("Chọn Player Cần Tele")
-local PlayerDropdown = local _dd__Select_Player_
+Tabs.Play:AddSection("Chọn Player Cần Tele")
+local PlayerDropdown = _dd__Select_Player_
 do
     local _k = "Dropdown__Select_Player_"
     local _opts = GetPlayerList()
@@ -1493,11 +1484,11 @@ do
     _dd__Select_Player_ = Tabs.Play:AddDropdown({ Title = "Select Player", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
-Tabs.Tabs.Play:AddSection("Làm Mới Danh Sách Player")
+Tabs.Play:AddSection("Làm Mới Danh Sách Player")
 Tabs.Play:AddButton({ Title = "Refresh Player", Callback = function()
         pcall(function() if PlayerDropdown and PlayerDropdown.SetValues then PlayerDropdown:SetValues(GetPlayerList()) end end)
     end })
-Tabs.Tabs.Play:AddSection("Xem Player ")
+Tabs.Play:AddSection("Xem Player ")
 do
     local _k = "Toggle__View_Player_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1513,7 +1504,7 @@ do
     Tabs.Play:AddToggle({ Title = "View Player", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Play:AddSection("Dịch Chuyển Tới Player")
+Tabs.Play:AddSection("Dịch Chuyển Tới Player")
 do
     local _k = "Toggle__Teleport_Player_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1523,7 +1514,7 @@ do
     Tabs.Play:AddToggle({ Title = "Teleport Player", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Play:AddSection("Kéo Player Lại Gần")
+Tabs.Play:AddSection("Kéo Player Lại Gần")
 do
     local _k = "Toggle__Bring_Player_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1570,7 +1561,7 @@ local CurrentValue = 16
 local UseSpeed = false
 local UseJump = false
 local UseGravity = false
-Tabs.Tabs.Walk:AddSection("Chỉnh Độ Nhảy,Chạy,Trọng Lực")
+Tabs.Walk:AddSection("Chỉnh Độ Nhảy,Chạy,Trọng Lực")
 do
     local _k = "Slider__Ch_nh_Jump_Gravity_Speed_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 16
@@ -1580,7 +1571,7 @@ do
     Tabs.Walk:AddSlider({ Title = "Chỉnh Jump,Gravity,Speed", Min = 0, Max = 500, Default = _def, Rounding = 1, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
-Tabs.Tabs.Walk:AddSection("Bật Speed nhanh")
+Tabs.Walk:AddSection("Bật Speed nhanh")
 do
     local _k = "Toggle__Speed_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1594,7 +1585,7 @@ do
     Tabs.Walk:AddToggle({ Title = "Speed", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Walk:AddSection("Bật Nhảy Cao")
+Tabs.Walk:AddSection("Bật Nhảy Cao")
 do
     local _k = "Toggle__Jump_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1608,7 +1599,7 @@ do
     Tabs.Walk:AddToggle({ Title = "Jump", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Walk:AddSection("Bật Trọng Lực")
+Tabs.Walk:AddSection("Bật Trọng Lực")
 do
     local _k = "Toggle__Gravity_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1643,7 +1634,7 @@ task.spawn(function()
 		task.wait(0.1)
 	end
 end)
-Tabs.Tabs.Server:AddSection("Đổi Sever Khác")
+Tabs.Server:AddSection("Đổi Sever Khác")
 Tabs.Server:AddButton({ Title = "Server Hop", Callback = function()
 		local Http = game:GetService("HttpService")
 		local TPS = game:GetService("TeleportService")
@@ -1657,11 +1648,11 @@ Tabs.Server:AddButton({ Title = "Server Hop", Callback = function()
 			TPS:TeleportToPlaceInstance(game.PlaceId, Server.data[math.random(1, #Server.data)].id, game.Players.LocalPlayer)
 		end
 	end })
-Tabs.Tabs.Server:AddSection("Vô Lại Server")
+Tabs.Server:AddSection("Vô Lại Server")
 Tabs.Server:AddButton({ Title = "Rejoin Server", Callback = function()
 		game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
 	end })
-Tabs.Tabs.Server:AddSection("Tele Qua Sea 2")
+Tabs.Server:AddSection("Tele Qua Sea 2")
 Tabs.Server:AddButton({ Title = "Tele Sea 2", Callback = function()
         game:GetService("ReplicatedStorage").TeleportRemote:InvokeServer()
 		print("Đang kích hoạt Remote sang Sea 2...")
@@ -1675,7 +1666,7 @@ local FilterSettings = {
 }
 local RollCount = 1
 local AutoRollActive = false
-Tabs.Tabs.Fruit:AddSection("Vô Hạn Beli")
+Tabs.Fruit:AddSection("Vô Hạn Beli")
 Tabs.Fruit:AddButton({ Title = "Inf Beli", Callback = function()
 		local exploitArgs = {
 			{
@@ -1692,7 +1683,7 @@ Tabs.Fruit:AddButton({ Title = "Inf Beli", Callback = function()
 		}
 		game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Random"):WaitForChild("Bright"):FireServer(unpack(exploitArgs))
 	end })
-Tabs.Tabs.Fruit:AddSection("Bộ Lọc Độ Hiếm (Chọn Để Loại Bỏ)")
+Tabs.Fruit:AddSection("Bộ Lọc Độ Hiếm (Chọn Để Loại Bỏ)")
 do
     local _k = "Toggle__Common_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
@@ -1738,13 +1729,12 @@ do
     Tabs.Fruit:AddToggle({ Title = "Secret", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Tabs.Fruit:AddSection("Số Lượng & Random")
-Tabs.Fruit:AddSlider({
-	Name = "Số lượng Fruit muốn Random",
+Tabs.Fruit:AddSection("Số Lượng & Random")
+Tabs.Fruit:AddSlider({ Title =  "Số lượng Fruit muốn Random",
 	Min = 1,
 	Max = 100000,
 	Default = 1,
-	Increment = 1,
+	Rounding =  1,
 	Callback = function(v)
 		RollCount = v
 	end
@@ -1809,19 +1799,19 @@ task.spawn(function()
                     end
                     local formattedBeli = tostring(math.floor(beli)):reverse():gsub("%d%d%d", "%1,"):reverse():gsub("^,", "")
                     local formattedBounty = tostring(bounty):reverse():gsub("%d%d%d", "%1,"):reverse():gsub("^,", "")
-                    ActiveLabels[labelIndex]:Set("👤 Tên tài khoản: " .. p.Name)
+                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("👤 Tên tài khoản: " .. p.Name) end end)
                     labelIndex = labelIndex + 1
-                    ActiveLabels[labelIndex]:Set("⭐ Level: " .. tostring(lv))
+                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("⭐ Level: " .. tostring(lv) end end))
                     labelIndex = labelIndex + 1
-                    ActiveLabels[labelIndex]:Set("💰 Beli: " .. formattedBeli)
+                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("💰 Beli: " .. formattedBeli) end end)
                     labelIndex = labelIndex + 1
-                    ActiveLabels[labelIndex]:Set("☠️ Bounty: " .. formattedBounty)
+                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("☠️ Bounty: " .. formattedBounty) end end)
                     labelIndex = labelIndex + 1
-                    ActiveLabels[labelIndex]:Set("🍇 Fruit: " .. fruitName)
+                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("🍇 Fruit: " .. fruitName) end end)
                     labelIndex = labelIndex + 1
-                    ActiveLabels[labelIndex]:Set("⚔️ PvP: " .. pvpStatus)
+                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("⚔️ PvP: " .. pvpStatus) end end)
                     labelIndex = labelIndex + 1
-                    ActiveLabels[labelIndex]:Set("
+                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("") end end)
                     labelIndex = labelIndex + 1
                 end
             end
@@ -1840,10 +1830,9 @@ MusicSound.Looped = true
 Tabs.Music:AddInput({ Title = "Nhập ID Nhạc", Default = "", Callback = function(v)
 		MusicID = v
 	end })
-Tabs.Music:AddDropdown({
-	Name = "Danh sách nhạc",
+Tabs.Music:AddDropdown({ Title =  "Danh sách nhạc",
 	Default = "",
-	Options = {
+	Values =  {
 		"1: Tự Đa Tình (102740989485567)",
 		"2: Độ Mixi (137611006274341)",
 		"3: Ai Đưa Em Về (119589720384457)",
@@ -1886,12 +1875,11 @@ do
     Tabs.Music:AddToggle({ Title = "Bật/Tắt Phát Nhạc", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Music:AddSlider({
-	Name = "Âm Lượng",
+Tabs.Music:AddSlider({ Title =  "Âm Lượng",
 	Min = 0,
 	Max = 100,
 	Default = 10,
-	Increment = 1,
+	Rounding =  1,
 	Callback = function(v)
 		VolumeValue = v / 10
 		MusicSound.Volume = VolumeValue
