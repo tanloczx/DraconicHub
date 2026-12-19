@@ -161,6 +161,7 @@ Tabs = {
 }
 
 Fluent.NotifyInsideWindow = true
+
 Tabs.Main:AddSection("Bật Tự Động Sử Dụng Giáp")
 getgenv().AutoArmor = false
 do
@@ -191,6 +192,7 @@ task.spawn(function()
         task.wait(0.1)
     end
 end)
+
 Tabs.Main:AddSection("Bấm Vào Để Anti Afk")
 do
     local _k = "Toggle__Anti_AFK_"
@@ -207,6 +209,7 @@ game:GetService("Players").LocalPlayer.Idled:Connect(function()
         game:GetService("VirtualUser"):ClickButton2(Vector2.new())
     end
 end)
+
 Tabs.Main:AddSection("Bật Lên Để Auto Equip")
 getgenv().AutoRotateSlot = false
 do
@@ -236,6 +239,7 @@ do
     Tabs.Main:AddToggle({ Title = "Auto Equip", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
+
 Tabs.Esp:AddSection("Xem Player Ở Đâu")
 do
     local _k = "Toggle_____Esp_Player_"
@@ -322,60 +326,62 @@ do
     Tabs.Esp:AddToggle({ Title = "👁️ Esp Player", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
+
 local ESPFolder = workspace:FindFirstChild("LocAzaria_ESP") or Instance.new("Folder", workspace)
 ESPFolder.Name = "LocAzaria_ESP"
 local ESPSize = 14
 local function CreateBackpackESP(Player)
-	if Player == LocalPlayer then return end
-	local Billboard = Instance.new("BillboardGui")
-	Billboard.Size = UDim2.new(0,200,0,40)
-	Billboard.AlwaysOnTop = true
-	Billboard.Parent = ESPFolder
-	local Text = Instance.new("TextLabel", Billboard)
-	Text.Size = UDim2.new(1,0,1,0)
-	Text.BackgroundTransparency = 1
-	Text.TextColor3 = Color3.new(0,1,1)
-	Text.TextStrokeTransparency = 0
-	Text.TextScaled = true
-	task.spawn(function()
-		while BackpackESPEnabled and Player.Parent do
-			local Char = Player.Character
-			if Char and Char:FindFirstChild("Head") then
-				Billboard.Adornee = Char.Head
-				local tools = {}
-				local toolInHand = Char:FindFirstChildOfClass("Tool")
-				if toolInHand then
-					table.insert(tools, "[" .. toolInHand.Name .. "]")
-				end
-				for _,t in pairs(Player.Backpack:GetChildren()) do
-					table.insert(tools, t.Name)
-				end
-				if #tools > 0 then
-					Text.Text = table.concat(tools,", ")
-				else
-					Text.Text = "Trống"
-				end
-				Text.TextSize = ESPSize
-			end
-			task.wait(1)
-		end
-		Billboard:Destroy()
-	end)
+    if Player == LocalPlayer then return end
+    local Billboard = Instance.new("BillboardGui")
+    Billboard.Size = UDim2.new(0,200,0,40)
+    Billboard.AlwaysOnTop = true
+    Billboard.Parent = ESPFolder
+    local Text = Instance.new("TextLabel", Billboard)
+    Text.Size = UDim2.new(1,0,1,0)
+    Text.BackgroundTransparency = 1
+    Text.TextColor3 = Color3.new(0,1,1)
+    Text.TextStrokeTransparency = 0
+    Text.TextScaled = true
+    task.spawn(function()
+        while BackpackESPEnabled and Player.Parent do
+            local Char = Player.Character
+            if Char and Char:FindFirstChild("Head") then
+                Billboard.Adornee = Char.Head
+                local tools = {}
+                local toolInHand = Char:FindFirstChildOfClass("Tool")
+                if toolInHand then
+                    table.insert(tools, "[" .. toolInHand.Name .. "]")
+                end
+                for _,t in pairs(Player.Backpack:GetChildren()) do
+                    table.insert(tools, t.Name)
+                end
+                if #tools > 0 then
+                    Text.Text = table.concat(tools,", ")
+                else
+                    Text.Text = "Trống"
+                end
+                Text.TextSize = ESPSize
+            end
+            task.wait(1)
+        end
+        Billboard:Destroy()
+    end)
 end
+
 Tabs.Esp:AddSection("Xem Packback Người Chơi")
-Tabs.Esp:AddToggle({ Title =  "🎒ESP Backpack",
-	Default = false,
-	Callback = function(v)
-		BackpackESPEnabled = v
-		if v then
-			for _,p in pairs(game.Players:GetPlayers()) do
-				CreateBackpackESP(p)
-			end
-		end
-	end
-    Tabs.Esp:AddToggle({ Title = "👁️ Esp Player", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
-    if _def == true then task.defer(function() _cb(true) end) end
-end
+Tabs.Esp:AddToggle({
+    Title = "🎒ESP Backpack",
+    Default = false,
+    Callback = function(v)
+        BackpackESPEnabled = v
+        if v then
+            for _,p in pairs(game.Players:GetPlayers()) do
+                CreateBackpackESP(p)
+            end
+        end
+    end
+})
+
 local SelectedPlayer = nil
 local PlayerList = {}
 for _, v in pairs(game.Players:GetPlayers()) do
@@ -383,7 +389,7 @@ for _, v in pairs(game.Players:GetPlayers()) do
 end
 local InfoBox = Tabs.Check:AddParagraph({ Title = "Thông tin người chơi", Content = "Vui lòng chọn người chơi và bấm nút Check" })
 Tabs.Check:AddSection("Chọn Player Cần Xem")
-local PlayerDropdown = _dd__Ch_n_ng__i_ch_i_
+local CheckPlayerDropdown
 do
     local _k = "Dropdown__Ch_n_ng__i_ch_i_"
     local _opts = PlayerList
@@ -391,21 +397,25 @@ do
     local _cb = function(Value)
         SelectedPlayer = game.Players:FindFirstChild(Value)
     end
-    _dd__Ch_n_ng__i_ch_i_ = Tabs.Check:AddDropdown({ Title = "Chọn người chơi", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
+    CheckPlayerDropdown = Tabs.Check:AddDropdown({ Title = "Chọn người chơi", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 Tabs.Check:AddSection("Làm Mới Danh Sách Player")
-Tabs.Check:AddButton({ Title = "Làm mới danh sách", Callback = function()
+Tabs.Check:AddButton({
+    Title = "Làm mới danh sách",
+    Callback = function()
         local NewList = {}
         for _, v in pairs(game.Players:GetPlayers()) do
             table.insert(NewList, v.Name)
         end
-        pcall(function() if PlayerDropdown and PlayerDropdown.SetValues then PlayerDropdown:SetValues(NewList) end end)
-        Notify("Hệ thống", "Đã cập nhật danh sách người chơi mới!", "Info", nil, 3
-        )
-    end })
+        pcall(function() if CheckPlayerDropdown and CheckPlayerDropdown.SetValues then CheckPlayerDropdown:SetValues(NewList) end end)
+        Notify("Hệ thống", "Đã cập nhật danh sách người chơi mới!", "Info", nil, 3)
+    end
+})
 Tabs.Check:AddSection("Check Level Người Khác")
-Tabs.Check:AddButton({ Title = "Check Level", Callback = function()
+Tabs.Check:AddButton({
+    Title = "Check Level",
+    Callback = function()
         if SelectedPlayer then
             local Level = "Không xác định"
             if SelectedPlayer:FindFirstChild("Data") and SelectedPlayer.Data:FindFirstChild("Levels") then
@@ -413,14 +423,16 @@ Tabs.Check:AddButton({ Title = "Check Level", Callback = function()
             end
             local resultText = "⭐ Level hiện tại: " .. tostring(Level)
             pcall(function() if InfoBox and InfoBox.SetDesc then InfoBox:SetDesc(resultText) elseif InfoBox and InfoBox.Set then InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText) end end)
-            Notify("Thông tin Level", SelectedPlayer.Name .. " đang ở Level: " .. tostring(Level), "Info", nil, 5
-            )
+            Notify("Thông tin Level", SelectedPlayer.Name .. " đang ở Level: " .. tostring(Level), "Info", nil, 5)
         else
             Notify("Lỗi", "Vui lòng chọn người chơi!", "Info", nil, 3)
         end
-    end })
+    end
+})
 Tabs.Check:AddSection("Check Beli Người Khác")
-Tabs.Check:AddButton({ Title = "Check Beli", Callback = function()
+Tabs.Check:AddButton({
+    Title = "Check Beli",
+    Callback = function()
         if SelectedPlayer then
             local Beli = "Không xác định"
             if SelectedPlayer:FindFirstChild("Data") and SelectedPlayer.Data:FindFirstChild("Belis") then
@@ -428,28 +440,31 @@ Tabs.Check:AddButton({ Title = "Check Beli", Callback = function()
             end
             local resultText = "💰 Số tiền hiện có: " .. tostring(Beli)
             pcall(function() if InfoBox and InfoBox.SetDesc then InfoBox:SetDesc(resultText) elseif InfoBox and InfoBox.Set then InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText) end end)
-            Notify("Thông tin Beli", SelectedPlayer.Name .. " hiện có: " .. tostring(Beli) .. " Beli", "Info", nil, 5
-            )
+            Notify("Thông tin Beli", SelectedPlayer.Name .. " hiện có: " .. tostring(Beli) .. " Beli", "Info", nil, 5)
         else
             Notify("Lỗi", "Vui lòng chọn người chơi!", "Info", nil, 3)
         end
-    end })
+    end
+})
 Tabs.Check:AddSection("Xem Người Khác Đang Cầm Gì")
-Tabs.Check:AddButton({ Title = "Check Item đang cầm", Callback = function()
+Tabs.Check:AddButton({
+    Title = "Check Item đang cầm",
+    Callback = function()
         if SelectedPlayer then
             local ToolName = "Không cầm gì"
-            local Tool = SelectedPlayer.Character:FindFirstChildOfClass("Tool")
+            local Tool = SelectedPlayer.Character and SelectedPlayer.Character:FindFirstChildOfClass("Tool")
             if Tool then
                 ToolName = Tool.Name
             end
             local resultText = "⚔️ Vật phẩm đang cầm: " .. ToolName
             pcall(function() if InfoBox and InfoBox.SetDesc then InfoBox:SetDesc(resultText) elseif InfoBox and InfoBox.Set then InfoBox:Set("Kết quả cho: " .. SelectedPlayer.Name, resultText) end end)
-            Notify("Thông tin Item", SelectedPlayer.Name .. " đang cầm: " .. ToolName, "Info", nil, 5
-            )
+            Notify("Thông tin Item", SelectedPlayer.Name .. " đang cầm: " .. ToolName, "Info", nil, 5)
         else
             Notify("Lỗi", "Vui lòng chọn người chơi!", "Info", nil, 3)
         end
-    end })
+    end
+})
+
 local RangeVisual = Instance.new("Part")
 RangeVisual.Name = "KillAuraVisual"
 RangeVisual.Shape = Enum.PartType.Cylinder
@@ -465,13 +480,14 @@ getgenv().RainbowRange = false
 getgenv().RangeColor = Color3.fromRGB(0, 255, 100)
 getgenv().VisualTransparency = 0.5
 getgenv().PulseEffect = false
+
 Tabs.Aura:AddSection("Điều Chỉnh Phạm Vi Kill Aura")
 do
     local _k = "Slider__Ph_m_vi_Kill_Aura_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 50
     local _cb = function(Value)
-		getgenv().KillAuraRange = Value
-	end
+        getgenv().KillAuraRange = Value
+    end
     Tabs.Aura:AddSlider({ Title = "Phạm vi Kill Aura", Min = 0, Max = 500, Default = _def, Rounding = 1, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
@@ -480,8 +496,8 @@ do
     local _k = "Slider_____R__KillAurra_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 50
     local _cb = function(Value)
-		getgenv().VisualTransparency = Value / 100
-	end
+        getgenv().VisualTransparency = Value / 100
+    end
     Tabs.Aura:AddSlider({ Title = "Độ Rõ KillAurra", Min = 0, Max = 100, Default = _def, Rounding = 1, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
@@ -490,25 +506,26 @@ do
     local _k = "Toggle_____Hi_n_th__Kill_Aura_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(Value)
-		getgenv().ShowRange = Value
-	end
+        getgenv().ShowRange = Value
+    end
     Tabs.Aura:AddToggle({ Title = "👁️ Hiển thị Kill Aura", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
 Tabs.Aura:AddSection("Điều Chỉnh Màu")
-Tabs.Aura:AddColorpicker({ Title =  "Màu Phạm Vi",
-	Default = Color3.fromRGB(0, 255, 100),
-	Callback = function(Value)
-		getgenv().RangeColor = Value
-	end
+Tabs.Aura:AddColorpicker({
+    Title = "Màu Phạm Vi",
+    Default = Color3.fromRGB(0, 255, 100),
+    Callback = function(Value)
+        getgenv().RangeColor = Value
+    end
 })
 Tabs.Aura:AddSection("Thích Thì Bật")
 do
     local _k = "Toggle____Ch_____C_u_v_ng_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(Value)
-		getgenv().RainbowRange = Value
-	end
+        getgenv().RainbowRange = Value
+    end
     Tabs.Aura:AddToggle({ Title = "🌈 Chế độ Cầu vồng", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -517,8 +534,8 @@ do
     local _k = "Toggle____Hi_u__ng_Skibidi_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(Value)
-		getgenv().PulseEffect = Value
-	end
+        getgenv().PulseEffect = Value
+    end
     Tabs.Aura:AddToggle({ Title = "💓 Hiệu ứng Skibidi", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -550,45 +567,46 @@ do
     local _k = "Toggle_____Kill_Aura_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(Value)
-		getgenv().UltraKillAura = Value
-		if Value then
-			task.spawn(function()
-				while getgenv().UltraKillAura do
-					pcall(function()
-						local lp = game.Players.LocalPlayer
-						lp.SimulationRadius = math.huge
-						lp.MaxSimulationRadius = math.huge
-					end)
-					task.wait(1)
-				end
-			end)
-			task.spawn(function()
-				while getgenv().UltraKillAura do
-					pcall(function()
-						local lp = game.Players.LocalPlayer
-						local mobs = workspace:FindFirstChild("NPC DAMAGE")
-						if mobs and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
-							for _, mob in ipairs(mobs:GetChildren()) do
-								if not getgenv().UltraKillAura then break end
-								local enemy = mob:FindFirstChild("Enemy") or mob:FindFirstChildOfClass("Humanoid")
-								local mobHrp = mob:FindFirstChild("HumanoidRootPart")
-								if enemy and enemy.Health > 0 and mobHrp then
-									local distance = (lp.Character.HumanoidRootPart.Position - mobHrp.Position).Magnitude
-									if distance <= getgenv().KillAuraRange then
-										enemy.Health = 0
-									end
-								end
-							end
-						end
-					end)
-					task.wait(0.1)
-				end
-			end)
-		end
-	end
+        getgenv().UltraKillAura = Value
+        if Value then
+            task.spawn(function()
+                while getgenv().UltraKillAura do
+                    pcall(function()
+                        local lp = game.Players.LocalPlayer
+                        lp.SimulationRadius = math.huge
+                        lp.MaxSimulationRadius = math.huge
+                    end)
+                    task.wait(1)
+                end
+            end)
+            task.spawn(function()
+                while getgenv().UltraKillAura do
+                    pcall(function()
+                        local lp = game.Players.LocalPlayer
+                        local mobs = workspace:FindFirstChild("NPC DAMAGE")
+                        if mobs and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
+                            for _, mob in ipairs(mobs:GetChildren()) do
+                                if not getgenv().UltraKillAura then break end
+                                local enemy = mob:FindFirstChild("Enemy") or mob:FindFirstChildOfClass("Humanoid")
+                                local mobHrp = mob:FindFirstChild("HumanoidRootPart")
+                                if enemy and enemy.Health > 0 and mobHrp then
+                                    local distance = (lp.Character.HumanoidRootPart.Position - mobHrp.Position).Magnitude
+                                    if distance <= getgenv().KillAuraRange then
+                                        enemy.Health = 0
+                                    end
+                                end
+                            end
+                        end
+                    end)
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end
     Tabs.Aura:AddToggle({ Title = "🗡️ Kill Aura", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
+
 local AutoQuest = false
 local SelectedQuest = nil
 local CurrentPlaceId = game.PlaceId
@@ -640,8 +658,8 @@ do
     local _opts = DropdownOptions
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or ""
     local _cb = function(Value)
-		SelectedQuest = Value
-	end
+        SelectedQuest = Value
+    end
     _dd___Ch_n_Quest_ = Tabs.Farm:AddDropdown({ Title = "📜Chọn Quest", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
@@ -650,27 +668,26 @@ do
     local _k = "Toggle__Auto_Quest_Boss_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(Value)
-		AutoQuest = Value
-		if Value then
-			task.spawn(function()
-				while AutoQuest do
-					pcall(function()
-						if SelectedQuest and CurrentQuestTable[SelectedQuest] then
-							CurrentQuestTable[SelectedQuest]()
-						end
-					end)
-					task.wait(1)
-				end
-			end)
-		end
-	end
+        AutoQuest = Value
+        if Value then
+            task.spawn(function()
+                while AutoQuest do
+                    pcall(function()
+                        if SelectedQuest and CurrentQuestTable[SelectedQuest] then
+                            CurrentQuestTable[SelectedQuest]()
+                        end
+                    end)
+                    task.wait(1)
+                end
+            end)
+        end
+    end
     Tabs.Farm:AddToggle({ Title = "Auto Quest Boss", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
 getgenv().AutoTeleBoss = false
 getgenv().SelectedBoss = nil
 getgenv().TeleHeight = 10
-local CurrentPlaceId = game.PlaceId
 local Sea1_Bosses = {"Boss", "SnowBoss", "Sand", "Enel", "Killer", "RedH", "Blue", "Big", "Ace", "mmm", "Raid", "God"}
 local Sea2_Bosses = {"Kaidou", "Paw User", "King Vampire", "Magma Admiral", "String Admiral", "NickBeo", "Cr7", "Tango", "Garou", "Sukuna", "Grab", "Pride", "KiRin", "Okaka", "Siu_Owner"}
 local BossList = {}
@@ -686,8 +703,8 @@ do
     local _k = "Slider_____cao_Teleport_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 10
     local _cb = function(Value)
-		getgenv().TeleHeight = Value
-	end
+        getgenv().TeleHeight = Value
+    end
     Tabs.Farm:AddSlider({ Title = "Độ cao Teleport", Min = 0, Max = 100, Default = _def, Rounding = 1, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
@@ -698,8 +715,8 @@ do
     local _opts = BossList
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or BossList[1]
     local _cb = function(Value)
-		getgenv().SelectedBoss = Value
-	end
+        getgenv().SelectedBoss = Value
+    end
     _dd__Ch_n_Boss_ = Tabs.Farm:AddDropdown({ Title = "Chọn Boss", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
@@ -708,31 +725,32 @@ do
     local _k = "Toggle__Auto_Teleport_Boss_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(Value)
-		getgenv().AutoTeleBoss = Value
-		local lp = game.Players.LocalPlayer
-		if Value then
-			task.spawn(function()
-				while getgenv().AutoTeleBoss do
-					pcall(function()
-						if getgenv().SelectedBoss and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
-							local bossFolder = workspace:FindFirstChild("NPC DAMAGE")
-							local targetBoss = bossFolder and bossFolder:FindFirstChild(getgenv().SelectedBoss)
-							if targetBoss and targetBoss:FindFirstChild("HumanoidRootPart") then
-								local hrp = lp.Character.HumanoidRootPart
-								hrp.Velocity = Vector3.new(0, 0, 0)
-								local targetPos = targetBoss.HumanoidRootPart.CFrame * CFrame.new(0, getgenv().TeleHeight, 0)
-								hrp.CFrame = targetPos * CFrame.Angles(math.rad(-90), 0, 0)
-							end
-						end
-					end)
-					task.wait()
-				end
-			end)
-		end
-	end
+        getgenv().AutoTeleBoss = Value
+        local lp = game.Players.LocalPlayer
+        if Value then
+            task.spawn(function()
+                while getgenv().AutoTeleBoss do
+                    pcall(function()
+                        if getgenv().SelectedBoss and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
+                            local bossFolder = workspace:FindFirstChild("NPC DAMAGE")
+                            local targetBoss = bossFolder and bossFolder:FindFirstChild(getgenv().SelectedBoss)
+                            if targetBoss and targetBoss:FindFirstChild("HumanoidRootPart") then
+                                local hrp = lp.Character.HumanoidRootPart
+                                hrp.Velocity = Vector3.new(0, 0, 0)
+                                local targetPos = targetBoss.HumanoidRootPart.CFrame * CFrame.new(0, getgenv().TeleHeight, 0)
+                                hrp.CFrame = targetPos * CFrame.Angles(math.rad(-90), 0, 0)
+                            end
+                        end
+                    end)
+                    task.wait()
+                end
+            end)
+        end
+    end
     Tabs.Farm:AddToggle({ Title = "Auto Teleport Boss", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
+
 local Sea1_ID = 4587545091
 local Sea2_ID = 7258239416
 local SelectedNPC = nil
@@ -772,7 +790,7 @@ if game.PlaceId == Sea1_ID then
         {Name = "Đảo Dark", CF = CFrame.new(-3465.68188, 66.2542191, 3718.19531)}
     }
 elseif game.PlaceId == Sea2_ID then
-    NPC_List = {"Air Cannon", "Metal bat", "Deku", "Summoner", "Tengen", "Saitama", "Garou", "Gojo", "Rayleigh", "Gon", "Sukuna", "Vegeta", "Garp", "Escanor", "Okarun", "Aiku", "Ace", "Naoya", "Rimuru", "Yuji", "TrueGodCombat"}
+    NPC_List = {"Air Cannon", "Metal bat", "Deku", "Summoner", "Tengen", "Saitama", "Garou", "Gojo", "Rayleigh", "Gon", "Sukuna", "Vegeta", "Garp", "Escanor", "Okarun", "Aiku", "Ace", "Naoya", "Rimuru", "Yuji", "True GodCombat"}
     NPC_Data = {
         ["Air Cannon"] = CFrame.new(-626.900635, 87704.3281, 935.128174),
         ["Metal bat"] = CFrame.new(-504.722717, 87718.8516, 823.786987),
@@ -810,6 +828,7 @@ elseif game.PlaceId == Sea2_ID then
     }
 end
 for _, info in ipairs(CurrentIslandData) do table.insert(IslandNames, info.Name) end
+
 local function SecureMove(targetCF)
     local lp = game.Players.LocalPlayer
     if not lp.Character or not lp.Character:FindFirstChild("HumanoidRootPart") then return end
@@ -839,13 +858,15 @@ local function SecureMove(targetCF)
         tween:Play()
     end
 end
+
 Tabs.Tele:AddSection("Chọn Kiểu Tele")
-Tabs.Tele:AddDropdown({ Title =  "Select Move",
-	Default = "Teleport",
-	Values =  {"Teleport", "Tween"},
-	Callback = function(Value)
-		TeleMode = Value
-	end
+Tabs.Tele:AddDropdown({
+    Title = "Select Move",
+    Default = "Teleport",
+    Values = {"Teleport", "Tween"},
+    Callback = function(Value)
+        TeleMode = Value
+    end
 })
 Tabs.Tele:AddSection("Chọn Shop Cần Mua")
 local _dd__Select_Shop_
@@ -854,17 +875,20 @@ do
     local _opts = NPC_List
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or ""
     local _cb = function(Value)
-		SelectedNPC = Value
-	end
+        SelectedNPC = Value
+    end
     _dd__Select_Shop_ = Tabs.Tele:AddDropdown({ Title = "Select Shop", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 Tabs.Tele:AddSection("Tele tới Shop")
-Tabs.Tele:AddButton({ Title = "Teleport Shop", Callback = function()
-		if SelectedNPC and NPC_Data[SelectedNPC] then
-			SecureMove(NPC_Data[SelectedNPC])
-		end
-	end })
+Tabs.Tele:AddButton({
+    Title = "Teleport Shop",
+    Callback = function()
+        if SelectedNPC and NPC_Data[SelectedNPC] then
+            SecureMove(NPC_Data[SelectedNPC])
+        end
+    end
+})
 Tabs.Tele:AddSection("Chọn Đảo Cần Tele")
 local _dd__Select_Island_
 do
@@ -872,56 +896,58 @@ do
     local _opts = IslandNames
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or ""
     local _cb = function(Value)
-      getgenv().SelectedIsland = Value
-   end
-    })
+        getgenv().SelectedIsland = Value
+    end
+    _dd__Select_Island_ = Tabs.Tele:AddDropdown({ Title = "Select Island", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
+    task.defer(function() if _def ~= "" then _cb(_def) end end)
+end
 Tabs.Tele:AddSection("Tele Tới Đảo")
-Tabs.Tele:AddButton({ Title = "Teleport Island", Callback = function()
-      if getgenv().SelectedIsland then
-          local targetCF = nil
-          for _, v in ipairs(CurrentIslandData) do
-              if v.Name == getgenv().SelectedIsland then
-                  targetCF = v.CF
-                  break
-              end
-          end
-          if targetCF then
-              SecureMove(targetCF)
-          end
-      end
-   end
-    })
+Tabs.Tele:AddButton({
+    Title = "Teleport Island",
+    Callback = function()
+        if getgenv().SelectedIsland then
+            local targetCF = nil
+            for _, v in ipairs(CurrentIslandData) do
+                if v.Name == getgenv().SelectedIsland then
+                    targetCF = v.CF
+                    break
+                end
+            end
+            if targetCF then
+                SecureMove(targetCF)
+            end
+        end
+    end
+})
+
 Tabs.Item:AddSection("Auto Nhặt All Item Boss")
 getgenv().AutoBossLoot = false
 do
     local _k = "Toggle__Collection_Item_Boss_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		getgenv().AutoBossLoot = v
-	end
-    _dd__Select_Island_ = Tabs.Tele:AddDropdown({ Title = "Select Island", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end
+        getgenv().AutoBossLoot = v
+    end
     Tabs.Item:AddToggle({ Title = "Collection Item Boss", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-    task.defer(function() if _def ~= "" then _cb(_def) end end)
-end
 task.spawn(function()
-	while true do
-		if getgenv().AutoBossLoot then
-			pcall(function()
-				for _, obj in ipairs(workspace:GetChildren()) do
-					local cd = obj:FindFirstChildOfClass("ClickDetector")
-					if cd then
-						local name = obj.Name:lower()
-						if not name:find("npc") and not name:find("quest") and not name:find("mission") and not name:find("hunter") then
-							fireclickdetector(cd)
-						end
-					end
-				end
-			end)
-		end
-		task.wait(1)
-	end
+    while true do
+        if getgenv().AutoBossLoot then
+            pcall(function()
+                for _, obj in ipairs(workspace:GetChildren()) do
+                    local cd = obj:FindFirstChildOfClass("ClickDetector")
+                    if cd then
+                        local name = obj.Name:lower()
+                        if not name:find("npc") and not name:find("quest") and not name:find("mission") and not name:find("hunter") then
+                            fireclickdetector(cd)
+                        end
+                    end
+                end
+            end)
+        end
+        task.wait(1)
+    end
 end)
 Tabs.Item:AddSection("Bật Để Auto Cất Vật Phẩm Vào Store")
 getgenv().AutoStoreItems = false
@@ -964,6 +990,7 @@ do
     Tabs.Item:AddToggle({ Title = "Auto Store", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
+
 local SelectedSkills = {Z = false, X = false, C = false, V = false, N = false}
 local SkillOrder = {"Z", "X", "C", "V", "N"}
 local AutoSkillEnabled = false
@@ -971,7 +998,8 @@ local SmartMode = false
 local SkillDelay = 0.1
 Tabs.Skill:AddSection("Chọn Skill Cần Auto")
 for _, key in ipairs(SkillOrder) do
-    Tabs.Skill:AddToggle({ Title =  "Auto Skill " .. key,
+    Tabs.Skill:AddToggle({
+        Title = "Auto Skill " .. key,
         Default = false,
         Callback = function(v) SelectedSkills[key] = v end
     })
@@ -981,8 +1009,8 @@ do
     local _k = "Slider__Spam_Speed_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 0.1
     local _cb = function(Value)
-		SkillDelay = Value
-	end
+        SkillDelay = Value
+    end
     Tabs.Skill:AddSlider({ Title = "Spam Speed", Min = 0.05, Max = 1, Default = _def, Rounding = 0.05, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
@@ -1003,7 +1031,9 @@ do
     if _def == true then task.defer(function() _cb(true) end) end
 end
 Tabs.Skill:AddSection("Cách Sử Dụng No CD Trong Store Ở Slot 1 Phải để Trống Ô 1 và mua 1 Box Hoặc 1 Book hoặc 1 Fruit Bất Kì để Sử dụng")
-Tabs.Skill:AddButton({ Title = "No CD", Callback = function()
+Tabs.Skill:AddButton({
+    Title = "No CD",
+    Callback = function()
         local lp = game.Players.LocalPlayer
         if lp.PlayerGui:FindFirstChild("ShadowVipGlow") then
             lp.PlayerGui.ShadowVipGlow:Destroy()
@@ -1065,9 +1095,9 @@ Tabs.Skill:AddButton({ Title = "No CD", Callback = function()
             MainBtn.Text = "Shadow Hub"
             _G.IsRunning = false
         end)
-        Notify("Shadow Hub", "Đã kích hoạt chức năng No CD!", "Info", nil, 3
-        )
-    end })
+        Notify("Shadow Hub", "Đã kích hoạt chức năng No CD!", "Info", nil, 3)
+    end
+})
 local SkillGui = nil
 do
     local _k = "Toggle__Hi_n_D_n_N_t_Skill_VIP_"
@@ -1195,8 +1225,8 @@ do
     local _k = "Toggle__Melee_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		AutoMelee = v
-	end
+        AutoMelee = v
+    end
     Tabs.Skill:AddToggle({ Title = "Melee", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1204,8 +1234,8 @@ do
     local _k = "Toggle__Health_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		AutoHealth = v
-	end
+        AutoHealth = v
+    end
     Tabs.Skill:AddToggle({ Title = "Health", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1213,8 +1243,8 @@ do
     local _k = "Toggle__Sword_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		AutoSword = v
-	end
+        AutoSword = v
+    end
     Tabs.Skill:AddToggle({ Title = "Sword", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1222,27 +1252,28 @@ do
     local _k = "Toggle__Fruit_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		AutoFruit = v
-	end
+        AutoFruit = v
+    end
     Tabs.Skill:AddToggle({ Title = "Fruit", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
 task.spawn(function()
-	while task.wait(0.3) do
-		if AutoMelee then
-			game:GetService("ReplicatedStorage").StatSystem.Points:FireServer("Melee")
-		end
-		if AutoHealth then
-			game:GetService("ReplicatedStorage").StatSystem.Points:FireServer("MaxHealth")
-		end
-		if AutoSword then
-			game:GetService("ReplicatedStorage").StatSystem.Points:FireServer("Sword")
-		end
-		if AutoFruit then
-			game:GetService("ReplicatedStorage").StatSystem.Points:FireServer("DevilFruit")
-		end
-	end
+    while task.wait(0.3) do
+        if AutoMelee then
+            game:GetService("ReplicatedStorage").StatSystem.Points:FireServer("Melee")
+        end
+        if AutoHealth then
+            game:GetService("ReplicatedStorage").StatSystem.Points:FireServer("MaxHealth")
+        end
+        if AutoSword then
+            game:GetService("ReplicatedStorage").StatSystem.Points:FireServer("Sword")
+        end
+        if AutoFruit then
+            game:GetService("ReplicatedStorage").StatSystem.Points:FireServer("DevilFruit")
+        end
+    end
 end)
+
 local TargetPlayerName = nil
 local UltraSkillActive = false
 local AllWeapons = {
@@ -1260,7 +1291,7 @@ local function GetPlayerNames()
     end
     return playerList
 end
-local PlayerDropdown = _dd__Ch_n_Ng__i_Ch_i_
+local ComboPlayerDropdown
 do
     local _k = "Dropdown__Ch_n_Ng__i_Ch_i_"
     local _opts = GetPlayerNames()
@@ -1268,13 +1299,16 @@ do
     local _cb = function(Value)
         TargetPlayerName = Value
     end
-    _dd__Ch_n_Ng__i_Ch_i_ = Tabs.Combo:AddDropdown({ Title = "Chọn Người Chơi", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
+    ComboPlayerDropdown = Tabs.Combo:AddDropdown({ Title = "Chọn Người Chơi", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 Tabs.Combo:AddSection("Bấm vào để làm mới danh sách")
-Tabs.Combo:AddButton({ Title = "Làm Mới Danh Sách Người Chơi", Callback = function()
-        pcall(function() if PlayerDropdown and PlayerDropdown.SetValues then PlayerDropdown:SetValues(GetPlayerNames()) end end)
-    end })
+Tabs.Combo:AddButton({
+    Title = "Làm Mới Danh Sách Người Chơi",
+    Callback = function()
+        pcall(function() if ComboPlayerDropdown and ComboPlayerDropdown.SetValues then ComboPlayerDropdown:SetValues(GetPlayerNames()) end end)
+    end
+})
 Tabs.Combo:AddSection("Bấm Vào để inf Skill")
 do
     local _k = "Toggle__Activate_Ultimate_Ultra_Auto_Skill_"
@@ -1319,6 +1353,7 @@ task.spawn(function()
         task.wait(0.01)
     end
 end)
+
 local AutoSkillComboEnabled = false
 local SelectedSwords = {Z = false, X = false, C = false, V = false, N = false}
 local SelectedFruits = {Z = false, X = false, C = false, V = false, N = false}
@@ -1326,7 +1361,6 @@ local SelectedMelees = {Z = false, X = false, C = false, V = false, N = false}
 local SelectedSwordName = "None"
 local SelectedFruitName = "None"
 local SelectedMeleName = "None"
-local SkillOrder = {"Z", "X", "C", "V", "N"}
 local SwordList = {"None", "Kikoku", "Death Scythe", "Geto", "Zabuza", "Owner-Blade", "Guts", "Escanor", "Shinji", "Rimuru", "MetalBat"}
 local MeleList = {"None", "DoMixi", "God Combat", "GodCombat V2", "Naoja", "DragonCombatV2", "ChidoriV2", "Broly", "Itachi", "Saitama", "Diego", "Vegeta", "Sukuna", "Yuji", "Okarun"}
 local FruitList = {"None", "Evil", "Elemental", "Angel", "Destroy", "Kami"}
@@ -1353,7 +1387,8 @@ do
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 for _, key in ipairs(SkillOrder) do
-    Tabs.Combo:AddToggle({ Title =  "Swords Skill " .. key,
+    Tabs.Combo:AddToggle({
+        Title = "Swords Skill " .. key,
         Default = false,
         Callback = function(v) SelectedSwords[key] = v end
     })
@@ -1371,7 +1406,8 @@ do
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 for _, key in ipairs(SkillOrder) do
-    Tabs.Combo:AddToggle({ Title =  "Fruit Skill " .. key,
+    Tabs.Combo:AddToggle({
+        Title = "Fruit Skill " .. key,
         Default = false,
         Callback = function(v) SelectedFruits[key] = v end
     })
@@ -1389,7 +1425,8 @@ do
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 for _, key in ipairs(SkillOrder) do
-    Tabs.Combo:AddToggle({ Title =  "Mele Skill " .. key,
+    Tabs.Combo:AddToggle({
+        Title = "Mele Skill " .. key,
         Default = false,
         Callback = function(v) SelectedMelees[key] = v end
     })
@@ -1457,37 +1494,40 @@ task.spawn(function()
         task.wait(0.01)
     end
 end)
-local SelectedPlayer = nil
+
+local SelectedPlayPlayer = nil
 local AutoTelePlayer = false
 local AutoBringPlayer = false
 local SpectateEnabled = false
-local PlayerList = {"None"}
-local Camera = workspace.CurrentCamera
+local PlayPlayerList = {"None"}
 local function GetPlayerList()
-    PlayerList = {"None"}
+    PlayPlayerList = {"None"}
     for _, p in ipairs(game.Players:GetPlayers()) do
         if p ~= game.Players.LocalPlayer then
-            table.insert(PlayerList, p.Name)
+            table.insert(PlayPlayerList, p.Name)
         end
     end
-    return PlayerList
+    return PlayPlayerList
 end
 Tabs.Play:AddSection("Chọn Player Cần Tele")
-local PlayerDropdown = _dd__Select_Player_
+local PlayPlayerDropdown
 do
     local _k = "Dropdown__Select_Player_"
     local _opts = GetPlayerList()
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or "None"
     local _cb = function(Value)
-        SelectedPlayer = Value
+        SelectedPlayPlayer = Value
     end
-    _dd__Select_Player_ = Tabs.Play:AddDropdown({ Title = "Select Player", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
+    PlayPlayerDropdown = Tabs.Play:AddDropdown({ Title = "Select Player", Values = _opts, Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() if _def ~= "" then _cb(_def) end end)
 end
 Tabs.Play:AddSection("Làm Mới Danh Sách Player")
-Tabs.Play:AddButton({ Title = "Refresh Player", Callback = function()
-        pcall(function() if PlayerDropdown and PlayerDropdown.SetValues then PlayerDropdown:SetValues(GetPlayerList()) end end)
-    end })
+Tabs.Play:AddButton({
+    Title = "Refresh Player",
+    Callback = function()
+        pcall(function() if PlayPlayerDropdown and PlayPlayerDropdown.SetValues then PlayPlayerDropdown:SetValues(GetPlayerList()) end end)
+    end
+})
 Tabs.Play:AddSection("Xem Player ")
 do
     local _k = "Toggle__View_Player_"
@@ -1529,8 +1569,8 @@ task.spawn(function()
         local lp = game.Players.LocalPlayer
         local myChar = lp.Character
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-        if SelectedPlayer and SelectedPlayer ~= "None" then
-            local target = game.Players:FindFirstChild(SelectedPlayer)
+        if SelectedPlayPlayer and SelectedPlayPlayer ~= "None" then
+            local target = game.Players:FindFirstChild(SelectedPlayPlayer)
             if target and target.Character then
                 local tRoot = target.Character:FindFirstChild("HumanoidRootPart")
                 local tHum = target.Character:FindFirstChild("Humanoid")
@@ -1557,6 +1597,7 @@ task.spawn(function()
         task.wait(0.1)
     end
 end)
+
 local CurrentValue = 16
 local UseSpeed = false
 local UseJump = false
@@ -1566,8 +1607,8 @@ do
     local _k = "Slider__Ch_nh_Jump_Gravity_Speed_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or 16
     local _cb = function(Value)
-		CurrentValue = Value
-	end
+        CurrentValue = Value
+    end
     Tabs.Walk:AddSlider({ Title = "Chỉnh Jump,Gravity,Speed", Min = 0, Max = 500, Default = _def, Rounding = 1, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     task.defer(function() _cb(_def) end)
 end
@@ -1576,12 +1617,12 @@ do
     local _k = "Toggle__Speed_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		UseSpeed = v
-		local lp = game.Players.LocalPlayer
-		if not v and lp.Character and lp.Character:FindFirstChild("Humanoid") then
-			lp.Character.Humanoid.WalkSpeed = 16
-		end
-	end
+        UseSpeed = v
+        local lp = game.Players.LocalPlayer
+        if not v and lp.Character and lp.Character:FindFirstChild("Humanoid") then
+            lp.Character.Humanoid.WalkSpeed = 16
+        end
+    end
     Tabs.Walk:AddToggle({ Title = "Speed", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1590,12 +1631,12 @@ do
     local _k = "Toggle__Jump_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		UseJump = v
-		local lp = game.Players.LocalPlayer
-		if not v and lp.Character and lp.Character:FindFirstChild("Humanoid") then
-			lp.Character.Humanoid.JumpPower = 50
-		end
-	end
+        UseJump = v
+        local lp = game.Players.LocalPlayer
+        if not v and lp.Character and lp.Character:FindFirstChild("Humanoid") then
+            lp.Character.Humanoid.JumpPower = 50
+        end
+    end
     Tabs.Walk:AddToggle({ Title = "Jump", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1604,92 +1645,106 @@ do
     local _k = "Toggle__Gravity_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		UseGravity = v
-		if not v then
-			workspace.Gravity = 196.2
-		end
-	end
+        UseGravity = v
+        if not v then
+            workspace.Gravity = 196.2
+        end
+    end
     Tabs.Walk:AddToggle({ Title = "Gravity", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
 task.spawn(function()
-	while true do
-		pcall(function()
-			local lp = game.Players.LocalPlayer
-			local char = lp.Character
-			local hum = char and char:FindFirstChild("Humanoid")
-			if char and hum then
-				if UseSpeed then
-					hum.WalkSpeed = CurrentValue
-				end
-				if UseJump then
-					hum.UseJumpPower = true
-					hum.JumpPower = CurrentValue
-				end
-				if UseGravity then
-					workspace.Gravity = CurrentValue
-				end
-			end
-		end)
-		task.wait(0.1)
-	end
+    while true do
+        pcall(function()
+            local lp = game.Players.LocalPlayer
+            local char = lp.Character
+            local hum = char and char:FindFirstChild("Humanoid")
+            if char and hum then
+                if UseSpeed then
+                    hum.WalkSpeed = CurrentValue
+                end
+                if UseJump then
+                    hum.UseJumpPower = true
+                    hum.JumpPower = CurrentValue
+                end
+                if UseGravity then
+                    workspace.Gravity = CurrentValue
+                end
+            end
+        end)
+        task.wait(0.1)
+    end
 end)
+
 Tabs.Server:AddSection("Đổi Sever Khác")
-Tabs.Server:AddButton({ Title = "Server Hop", Callback = function()
-		local Http = game:GetService("HttpService")
-		local TPS = game:GetService("TeleportService")
-		local Api = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Desc&limit=100"
-		local function ListServers(cursor)
-			local Raw = game:HttpGet(Api .. ((cursor and "&cursor=" .. cursor) or ""))
-			return Http:JSONDecode(Raw)
-		end
-		local Server = ListServers()
-		if Server and Server.data then
-			TPS:TeleportToPlaceInstance(game.PlaceId, Server.data[math.random(1, #Server.data)].id, game.Players.LocalPlayer)
-		end
-	end })
+Tabs.Server:AddButton({
+    Title = "Server Hop",
+    Callback = function()
+        local Http = game:GetService("HttpService")
+        local TPS = game:GetService("TeleportService")
+        local Api = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Desc&limit=100"
+        local function ListServers(cursor)
+            local Raw = game:HttpGet(Api .. ((cursor and "&cursor=" .. cursor) or ""))
+            return Http:JSONDecode(Raw)
+        end
+        local Server = ListServers()
+        if Server and Server.data then
+            TPS:TeleportToPlaceInstance(game.PlaceId, Server.data[math.random(1, #Server.data)].id, game.Players.LocalPlayer)
+        end
+    end
+})
 Tabs.Server:AddSection("Vô Lại Server")
-Tabs.Server:AddButton({ Title = "Rejoin Server", Callback = function()
-		game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
-	end })
+Tabs.Server:AddButton({
+    Title = "Rejoin Server",
+    Callback = function()
+        game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
+    end
+})
 Tabs.Server:AddSection("Tele Qua Sea 2")
-Tabs.Server:AddButton({ Title = "Tele Sea 2", Callback = function()
+Tabs.Server:AddButton({
+    Title = "Tele Sea 2",
+    Callback = function()
         game:GetService("ReplicatedStorage").TeleportRemote:InvokeServer()
-		print("Đang kích hoạt Remote sang Sea 2...")
-	end })
+        print("Đang kích hoạt Remote sang Sea 2...")
+    end
+})
+
 local FilterSettings = {
-	Common = false,
-	Rare = false,
-	Legendary = false,
-	Mythical = false,
-	Secret = false
+    Common = false,
+    Rare = false,
+    Legendary = false,
+    Mythical = false,
+    Secret = false
 }
 local RollCount = 1
 local AutoRollActive = false
 Tabs.Fruit:AddSection("Vô Hạn Beli")
-Tabs.Fruit:AddButton({ Title = "Inf Beli", Callback = function()
-		local exploitArgs = {
-			{
-				false,
-				{
-					Legendary = true,
-					Common = true,
-					Rare = true,
-					Mythical = true,
-					Secret = true
-				},
-				-100000000
-			}
-		}
-		game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Random"):WaitForChild("Bright"):FireServer(unpack(exploitArgs))
-	end })
+Tabs.Fruit:AddButton({
+    Title = "Inf Beli",
+    Callback = function()
+        local exploitArgs = {
+            {
+                false,
+                {
+                    Legendary = true,
+                    Common = true,
+                    Rare = true,
+                    Mythical = true,
+                    Secret = true
+                },
+                -100000000
+            }
+        }
+        game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Random"):WaitForChild("Bright"):FireServer(unpack(exploitArgs))
+    end
+})
 Tabs.Fruit:AddSection("Bộ Lọc Độ Hiếm (Chọn Để Loại Bỏ)")
 do
     local _k = "Toggle__Common_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		FilterSettings.Common = v
-	end
+        FilterSettings.Common = v
+    end
     Tabs.Fruit:AddToggle({ Title = "Common", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1697,8 +1752,8 @@ do
     local _k = "Toggle__Rare_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		FilterSettings.Rare = v
-	end
+        FilterSettings.Rare = v
+    end
     Tabs.Fruit:AddToggle({ Title = "Rare", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1706,8 +1761,8 @@ do
     local _k = "Toggle__Legendary_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		FilterSettings.Legendary = v
-	end
+        FilterSettings.Legendary = v
+    end
     Tabs.Fruit:AddToggle({ Title = "Legendary", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1715,8 +1770,8 @@ do
     local _k = "Toggle__Mythical_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		FilterSettings.Mythical = v
-	end
+        FilterSettings.Mythical = v
+    end
     Tabs.Fruit:AddToggle({ Title = "Mythical", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
@@ -1724,51 +1779,53 @@ do
     local _k = "Toggle__Secret_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		FilterSettings.Secret = v
-	end
+        FilterSettings.Secret = v
+    end
     Tabs.Fruit:AddToggle({ Title = "Secret", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
 Tabs.Fruit:AddSection("Số Lượng & Random")
-Tabs.Fruit:AddSlider({ Title =  "Số lượng Fruit muốn Random",
-	Min = 1,
-	Max = 100000,
-	Default = 1,
-	Rounding =  1,
-	Callback = function(v)
-		RollCount = v
-	end
+Tabs.Fruit:AddSlider({
+    Title = "Số lượng Fruit muốn Random",
+    Min = 1,
+    Max = 100000,
+    Default = 1,
+    Rounding = 1,
+    Callback = function(v)
+        RollCount = v
+    end
 })
 do
     local _k = "Toggle__Auto_Random_Fruit_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(v)
-		AutoRollActive = v
-		if v then
-			task.spawn(function()
-				while AutoRollActive do
-					local rollArgs = {
-						{
-							false,
-							{
-								Legendary = FilterSettings.Legendary,
-								Common = FilterSettings.Common,
-								Rare = FilterSettings.Rare,
-								Mythical = FilterSettings.Mythical,
-								Secret = FilterSettings.Secret
-							},
-							RollCount
-						}
-					}
-					game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Random"):WaitForChild("Bright"):FireServer(unpack(rollArgs))
-					task.wait(0.5)
-				end
-			end)
-		end
-	end
+        AutoRollActive = v
+        if v then
+            task.spawn(function()
+                while AutoRollActive do
+                    local rollArgs = {
+                        {
+                            false,
+                            {
+                                Legendary = FilterSettings.Legendary,
+                                Common = FilterSettings.Common,
+                                Rare = FilterSettings.Rare,
+                                Mythical = FilterSettings.Mythical,
+                                Secret = FilterSettings.Secret
+                            },
+                            RollCount
+                        }
+                    }
+                    game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Random"):WaitForChild("Bright"):FireServer(unpack(rollArgs))
+                    task.wait(0.5)
+                end
+            end)
+        end
+    end
     Tabs.Fruit:AddToggle({ Title = "Auto Random Fruit", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
+
 local ActiveLabels = {}
 task.spawn(function()
     while task.wait(1) do
@@ -1801,7 +1858,7 @@ task.spawn(function()
                     local formattedBounty = tostring(bounty):reverse():gsub("%d%d%d", "%1,"):reverse():gsub("^,", "")
                     pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("👤 Tên tài khoản: " .. p.Name) end end)
                     labelIndex = labelIndex + 1
-                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("⭐ Level: " .. tostring(lv) end end))
+                    pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("⭐ Level: " .. tostring(lv)) end end)
                     labelIndex = labelIndex + 1
                     pcall(function() if ActiveLabels[labelIndex] and ActiveLabels[labelIndex].Set then ActiveLabels[labelIndex]:Set("💰 Beli: " .. formattedBeli) end end)
                     labelIndex = labelIndex + 1
@@ -1821,70 +1878,75 @@ task.spawn(function()
         end)
     end
 end)
+
 local MusicID = ""
 local VolumeValue = 1
 local MusicSound = workspace:FindFirstChild("ShadowHub_MusicSystem") or Instance.new("Sound")
 MusicSound.Name = "ShadowHub_MusicSystem"
 MusicSound.Parent = workspace
 MusicSound.Looped = true
-Tabs.Music:AddInput({ Title = "Nhập ID Nhạc", Default = "", Callback = function(v)
-		MusicID = v
-	end })
-Tabs.Music:AddDropdown({ Title =  "Danh sách nhạc",
-	Default = "",
-	Values =  {
-		"1: Tự Đa Tình (102740989485567)",
-		"2: Độ Mixi (137611006274341)",
-		"3: Ai Đưa Em Về (119589720384457)",
-		"4: Nhạc trung 1 (77714698606083)",
-		"5: Vũ Trụ Có Anh (99555946575863)",
-		"6: Chạy Về Bên Anh (127667093795280)",
-		"7: Mạc Vấn Quy Kỳ (126846792948717)",
-		"8: nhạc trung 2 (124384558101360)",
-		"9: OMGF-HELO (110788401793874)",
-		"10: ChiPiChiPi ChaPaChaPa (16190783444)"
-	},
-	Callback = function(v)
-		local id = v:match("%((%d+)%)")
-		if id then
-			MusicID = id
-			Notify("Music System", "Đã chọn: " .. v, "Info", nil, 2
-			)
-		end
-	end
+Tabs.Music:AddInput({
+    Title = "Nhập ID Nhạc",
+    Default = "",
+    Callback = function(v)
+        MusicID = v
+    end
+})
+Tabs.Music:AddDropdown({
+    Title = "Danh sách nhạc",
+    Default = "",
+    Values = {
+        "1: Tự Đa Tình (102740989485567)",
+        "2: Độ Mixi (137611006274341)",
+        "3: Ai Đưa Em Về (119589720384457)",
+        "4: Nhạc trung 1 (77714698606083)",
+        "5: Vũ Trụ Có Anh (99555946575863)",
+        "6: Chạy Về Bên Anh (127667093795280)",
+        "7: Mạc Vấn Quy Kỳ (126846792948717)",
+        "8: nhạc trung 2 (124384558101360)",
+        "9: OMGF-HELO (110788401793874)",
+        "10: ChiPiChiPi ChaPaChaPa (16190783444)"
+    },
+    Callback = function(v)
+        local id = v:match("%((%d+)%)")
+        if id then
+            MusicID = id
+            Notify("Music System", "Đã chọn: " .. v, "Info", nil, 2)
+        end
+    end
 })
 do
     local _k = "Toggle__B_t_T_t_Ph_t_Nh_c_"
     local _def = DraconicConfig[_k] ~= nil and DraconicConfig[_k] or false
     local _cb = function(Value)
-		if Value then
-			local musicIdNumber = tonumber(MusicID)
-			if musicIdNumber then
-				MusicSound.SoundId = "rbxassetid://" .. musicIdNumber
-				MusicSound:Play()
-				Notify("Music Player", "Đang phát nhạc...", "Info", nil, 3
-				)
-			else
-				Notify("Lỗi", "Vui lòng nhập ID hoặc chọn nhạc!", "Info", nil, 3
-				)
-			end
-		else
-			MusicSound:Stop()
-		end
-	end
+        if Value then
+            local musicIdNumber = tonumber(MusicID)
+            if musicIdNumber then
+                MusicSound.SoundId = "rbxassetid://" .. musicIdNumber
+                MusicSound:Play()
+                Notify("Music Player", "Đang phát nhạc...", "Info", nil, 3)
+            else
+                Notify("Lỗi", "Vui lòng nhập ID hoặc chọn nhạc!", "Info", nil, 3)
+            end
+        else
+            MusicSound:Stop()
+        end
+    end
     Tabs.Music:AddToggle({ Title = "Bật/Tắt Phát Nhạc", Default = _def, Callback = function(Value) DraconicConfig[_k] = Value; SaveDraconicConfig(); _cb(Value) end })
     if _def == true then task.defer(function() _cb(true) end) end
 end
-Tabs.Music:AddSlider({ Title =  "Âm Lượng",
-	Min = 0,
-	Max = 100,
-	Default = 10,
-	Rounding =  1,
-	Callback = function(v)
-		VolumeValue = v / 10
-		MusicSound.Volume = VolumeValue
-	end
+Tabs.Music:AddSlider({
+    Title = "Âm Lượng",
+    Min = 0,
+    Max = 100,
+    Default = 10,
+    Rounding = 1,
+    Callback = function(v)
+        VolumeValue = v / 10
+        MusicSound.Volume = VolumeValue
+    end
 })
+
 local WebhookURL = ""
 local lp = game.Players.LocalPlayer
 local function SendWebhook(embedData)
@@ -1949,8 +2011,11 @@ local function MonitorDrops()
         end
     end)
 end
-Tabs.Misc:AddInput({ Title = "Nhập Link Webhook", Default = "", Callback = function(v)
-		WebhookURL = v
+Tabs.Misc:AddInput({
+    Title = "Nhập Link Webhook",
+    Default = "",
+    Callback = function(v)
+        WebhookURL = v
         if WebhookURL:find("discord.com/api/webhooks/") then
             local beli, bounty, bp = GetStats()
             local initEmbed = {
@@ -1968,7 +2033,8 @@ Tabs.Misc:AddInput({ Title = "Nhập Link Webhook", Default = "", Callback = fun
             MonitorDrops()
             Notify("Shadow Hub", "Đã bật theo dõi: Map & Backpack!", "Info", nil, 3)
         end
-	end })
+    end
+})
 task.spawn(function()
     task.wait(2)
     if WebhookURL and WebhookURL:find("discord.com/api/webhooks/") then
